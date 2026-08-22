@@ -21,7 +21,9 @@ func New(c *catalog.Service, p *planner.Service, s storage.Store) *App {
 }
 func (a *App) RegisterSite(ctx context.Context, v domain.Site) (domain.Site, error) {
 	out, err := a.Catalog.RegisterSite(ctx, v)
-	if err != nil { return domain.Site{}, fmt.Errorf("register request: %v", err) }
+	if err != nil {
+		return domain.Site{}, fmt.Errorf("register request: %w", err)
+	}
 	return out, nil
 }
 func (a *App) GetSite(ctx context.Context, id string) (domain.Site, error) {

@@ -59,6 +59,12 @@ func (s *Server) sites(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 201, out)
 }
 func siteErrorStatus(err error) int {
+	if errors.Is(err, domain.ErrConflict) {
+		return http.StatusConflict
+	}
+	if errors.Is(err, domain.ErrInvalid) {
+		return http.StatusBadRequest
+	}
 	return http.StatusBadRequest
 }
 func (s *Server) site(w http.ResponseWriter, r *http.Request) {
