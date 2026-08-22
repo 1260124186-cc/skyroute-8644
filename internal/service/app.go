@@ -26,7 +26,9 @@ func (a *App) GetSite(ctx context.Context, id string) (domain.Site, error) {
 }
 func (a *App) Sites(ctx context.Context) []domain.Site { return a.Catalog.Sites(ctx) }
 func (a *App) Capture(ctx context.Context, v domain.Observation) (domain.Observation, error) {
-	return a.Catalog.CaptureObservation(context.WithoutCancel(ctx), v)
+	// Propagate cancellation through to the storage layer so a cancelled
+	// client request does not leave a partial observation behind.
+	return a.Catalog.CaptureObservation(ctx, v)
 }
 func (a *App) Observations(ctx context.Context, f domain.ObservationFilter) []domain.Observation {
 	return a.Catalog.Observations(ctx, f)

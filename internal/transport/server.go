@@ -79,9 +79,17 @@ func (s *Server) observations(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
-	out, err := s.app.Capture(context.WithoutCancel(r.Context()), v)
+	// Honor client cancellation: do not detach the request context, so a
+	// cancelled POST /api/observations aborts before the observation is
+	// persisted (and never returns a 201 with stale data that would later
+	// pollute the summary).
+	out, err := s.app.Capture(r.Context(), v)
 	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		status := 400
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			status = 499
+		}
+		writeJSON(w, status, map[string]string{"error": err.Error()})
 		return
 	}
 	writeJSON(w, 201, out)
