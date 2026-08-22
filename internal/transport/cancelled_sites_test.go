@@ -1,0 +1,5 @@
+package transport
+import ("context"; "example.com/skyroute/internal/catalog"; "example.com/skyroute/internal/domain"; "example.com/skyroute/internal/planner"; "example.com/skyroute/internal/service"; "example.com/skyroute/internal/storage"; "net/http"; "net/http/httptest"; "testing")
+func sitesHandler(t *testing.T) http.Handler { t.Helper(); s:=storage.NewMemory(); if err:=s.SaveSite(context.Background(),domain.Site{ID:"ridge",Name:"Ridge",Latitude:1,Longitude:2,Instruments:[]string{"scope"}});err!=nil{t.Fatal(err)}; return New(service.New(catalog.New(s),planner.New(s),s)) }
+func TestCancelledSitesListDoesNotReturnSnapshot(t *testing.T) { h:=sitesHandler(t); ctx,cancel:=context.WithCancel(context.Background()); cancel(); w:=httptest.NewRecorder(); h.ServeHTTP(w,httptest.NewRequest(http.MethodGet,"/api/sites",nil).WithContext(ctx)); if w.Code==http.StatusOK {t.Fatalf("cancelled sites list returned %s",w.Body.String())} }
+func TestActiveSitesListStillReturnsSnapshot(t *testing.T) { h:=sitesHandler(t); w:=httptest.NewRecorder(); h.ServeHTTP(w,httptest.NewRequest(http.MethodGet,"/api/sites",nil)); if w.Code!=http.StatusOK {t.Fatalf("status=%d",w.Code)} }
