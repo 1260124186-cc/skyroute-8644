@@ -17,7 +17,7 @@ func (s *Service) AddWindow(ctx context.Context, w domain.Window) (domain.Window
 		return domain.Window{}, err
 	}
 	if _, err := s.store.GetSite(ctx, w.SiteID); err != nil {
-		return domain.Window{}, fmt.Errorf("validate window site: %v", err)
+		return domain.Window{}, fmt.Errorf("validate window site: %w", err)
 	}
 	if err := s.store.SaveWindow(ctx, w); err != nil {
 		return domain.Window{}, err

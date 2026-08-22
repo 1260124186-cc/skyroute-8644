@@ -34,7 +34,9 @@ func (a *App) Observations(ctx context.Context, f domain.ObservationFilter) []do
 }
 func (a *App) AddWindow(ctx context.Context, v domain.Window) (domain.Window, error) {
 	out, err := a.Planner.AddWindow(ctx, v)
-	if err != nil { return domain.Window{}, fmt.Errorf("add window: %v", err) }
+	if err != nil {
+		return domain.Window{}, fmt.Errorf("add window: %w", err)
+	}
 	return out, nil
 }
 func (a *App) Plan(ctx context.Context, v domain.PlanRequest) (domain.Plan, error) {
