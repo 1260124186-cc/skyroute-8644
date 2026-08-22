@@ -4,7 +4,6 @@ import (
 	"context"
 	"example.com/skyroute/internal/domain"
 	"example.com/skyroute/internal/storage"
-	"fmt"
 	"sort"
 	"time"
 )
@@ -20,7 +19,7 @@ func (s *Service) AddWindow(ctx context.Context, w domain.Window) (domain.Window
 		return domain.Window{}, err
 	}
 	if err := s.store.SaveWindow(ctx, w); err != nil {
-		return domain.Window{}, fmt.Errorf("add window: %w", err)
+		return domain.Window{}, err
 	}
 	return w, nil
 }

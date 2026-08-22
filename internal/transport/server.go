@@ -86,7 +86,7 @@ func (s *Server) observations(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 201, out)
 }
 func windowStatus(err error) int {
-	if err == domain.ErrConflict {
+	if errors.Is(err, domain.ErrConflict) {
 		return http.StatusConflict
 	}
 	return http.StatusBadRequest

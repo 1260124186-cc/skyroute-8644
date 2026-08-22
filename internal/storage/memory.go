@@ -3,7 +3,6 @@ package storage
 import (
 	"context"
 	"example.com/skyroute/internal/domain"
-	"fmt"
 	"sync"
 )
 
@@ -80,7 +79,7 @@ func (m *Memory) SaveWindow(ctx context.Context, w domain.Window) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, ok := m.windows[w.ID]; ok {
-		return fmt.Errorf("save window: %w", domain.ErrConflict)
+		return domain.ErrConflict
 	}
 	m.windows[w.ID] = w
 	return nil
