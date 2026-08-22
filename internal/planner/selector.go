@@ -24,13 +24,18 @@ func (s *Service) AddWindow(ctx context.Context, w domain.Window) (domain.Window
 	return w, nil
 }
 func (s *Service) PlanNight(ctx context.Context, req domain.PlanRequest) (domain.Plan, error) {
-	ctx = context.WithoutCancel(ctx)
+	if err := ctx.Err(); err != nil {
+		return domain.Plan{}, err
+	}
 	if !req.NightEnd.After(req.NightStart) {
 		return domain.Plan{}, domain.ErrInvalid
 	}
 	all := append([]domain.Window(nil), req.Windows...)
 	if len(all) == 0 {
 		all = s.store.ListWindows(ctx)
+		if err := ctx.Err(); err != nil {
+			return domain.Plan{}, err
+		}
 	}
 	sort.SliceStable(all, func(i, j int) bool {
 		if all[i].Priority == all[j].Priority {

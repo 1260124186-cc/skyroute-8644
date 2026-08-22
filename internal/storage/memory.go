@@ -85,7 +85,9 @@ func (m *Memory) SaveWindow(ctx context.Context, w domain.Window) error {
 	return nil
 }
 func (m *Memory) ListWindows(ctx context.Context) []domain.Window {
-	ctx = context.WithoutCancel(ctx)
+	if err := ctx.Err(); err != nil {
+		return nil
+	}
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	out := make([]domain.Window, 0, len(m.windows))

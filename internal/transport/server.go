@@ -1,7 +1,6 @@
 package transport
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"example.com/skyroute/internal/domain"
@@ -113,7 +112,7 @@ func (s *Server) plan(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
-	out, err := s.app.Plan(context.WithoutCancel(r.Context()), v)
+	out, err := s.app.Plan(r.Context(), v)
 	if err != nil {
 		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return

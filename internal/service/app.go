@@ -35,6 +35,6 @@ func (a *App) AddWindow(ctx context.Context, v domain.Window) (domain.Window, er
 	return a.Planner.AddWindow(ctx, v)
 }
 func (a *App) Plan(ctx context.Context, v domain.PlanRequest) (domain.Plan, error) {
-	return a.Planner.PlanNight(context.WithoutCancel(ctx), v)
+	return a.Planner.PlanNight(ctx, v)
 }
 func (a *App) Summary(ctx context.Context) domain.Summary { return a.Schedule.Summary(ctx) }
