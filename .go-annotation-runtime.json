@@ -1,0 +1,52 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "sh -c 'go build -o /tmp/skyroute-audit ./cmd/skyroute && exec /tmp/skyroute-audit'",
+    "startup_timeout_seconds": 20,
+    "health": {
+      "url": "http://127.0.0.1:18080/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18080/api/sites/demo",
+      "method": "GET",
+      "status": 404,
+      "contains": "site not found"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "register-site",
+      "url": "http://127.0.0.1:18080/api/sites",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"id\":\"demo\",\"name\":\"Demo Ridge\",\"latitude\":35.1,\"longitude\":139.2,\"instruments\":[\"scope-a\"]}",
+      "contains": "demo"
+    },
+    {
+      "workflow_id": "capture-observation",
+      "url": "http://127.0.0.1:18080/api/observations",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"site_id\":\"demo\",\"target\":\"M42\",\"signal\":12.5,\"tags\":[\"Nebula\"],\"captured_at\":\"2026-08-22T20:00:00Z\"}",
+      "contains": "M42"
+    },
+    {
+      "workflow_id": "plan-night",
+      "url": "http://127.0.0.1:18080/api/windows/plan",
+      "method": "POST",
+      "status": 200,
+      "body": "{\"night_start\":\"2026-08-22T18:00:00Z\",\"night_end\":\"2026-08-23T06:00:00Z\",\"windows\":[{\"id\":\"w1\",\"site_id\":\"demo\",\"instrument\":\"scope-a\",\"target\":\"M42\",\"start\":\"2026-08-22T19:00:00Z\",\"end\":\"2026-08-22T20:00:00Z\",\"priority\":5}]}",
+      "contains": "w1"
+    },
+    {
+      "workflow_id": "handoff-summary",
+      "url": "http://127.0.0.1:18080/api/summary",
+      "method": "GET",
+      "status": 200,
+      "contains": "sites"
+    }
+  ]
+}
