@@ -19,19 +19,41 @@ func New(c *catalog.Service, p *planner.Service, s storage.Store) *App {
 	return &App{Catalog: c, Planner: p, Schedule: schedule.New(s)}
 }
 func (a *App) RegisterSite(ctx context.Context, v domain.Site) (domain.Site, error) {
-	return a.Catalog.RegisterSite(ctx, v)
+	out, err := a.Catalog.RegisterSite(ctx, v)
+	if err != nil {
+		return domain.Site{}, err
+	}
+	return out.Clone(), nil
 }
 func (a *App) GetSite(ctx context.Context, id string) (domain.Site, error) {
-	return a.Catalog.Site(ctx, id)
+	out, err := a.Catalog.Site(ctx, id)
+	if err != nil {
+		return domain.Site{}, err
+	}
+	return out.Clone(), nil
 }
 func (a *App) Sites(ctx context.Context) []domain.Site {
-	return a.Catalog.Sites(ctx)
+	in := a.Catalog.Sites(ctx)
+	out := make([]domain.Site, len(in))
+	for i, s := range in {
+		out[i] = s.Clone()
+	}
+	return out
 }
 func (a *App) Capture(ctx context.Context, v domain.Observation) (domain.Observation, error) {
-	return a.Catalog.CaptureObservation(ctx, v)
+	out, err := a.Catalog.CaptureObservation(ctx, v)
+	if err != nil {
+		return domain.Observation{}, err
+	}
+	return out.Clone(), nil
 }
 func (a *App) Observations(ctx context.Context, f domain.ObservationFilter) []domain.Observation {
-	return a.Catalog.Observations(ctx, f)
+	in := a.Catalog.Observations(ctx, f)
+	out := make([]domain.Observation, len(in))
+	for i, o := range in {
+		out[i] = o.Clone()
+	}
+	return out
 }
 func (a *App) AddWindow(ctx context.Context, v domain.Window) (domain.Window, error) {
 	return a.Planner.AddWindow(ctx, v)

@@ -14,13 +14,24 @@ func (s *Service) RegisterSite(ctx context.Context, site domain.Site) (domain.Si
 	if err := site.Validate(); err != nil {
 		return domain.Site{}, err
 	}
-	if err := s.store.SaveSite(ctx, site); err != nil {
+	if err := s.store.SaveSite(ctx, site.Clone()); err != nil {
 		return domain.Site{}, err
 	}
-	return site, nil
+	return site.Clone(), nil
 
 }
 func (s *Service) Site(ctx context.Context, id string) (domain.Site, error) {
-	return s.store.GetSite(ctx, id)
+	out, err := s.store.GetSite(ctx, id)
+	if err != nil {
+		return domain.Site{}, err
+	}
+	return out.Clone(), nil
 }
-func (s *Service) Sites(ctx context.Context) []domain.Site { return s.store.ListSites(ctx) }
+func (s *Service) Sites(ctx context.Context) []domain.Site {
+	in := s.store.ListSites(ctx)
+	out := make([]domain.Site, len(in))
+	for i, v := range in {
+		out[i] = v.Clone()
+	}
+	return out
+}

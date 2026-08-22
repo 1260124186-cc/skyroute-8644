@@ -30,7 +30,7 @@ func (o Observation) Validate() error {
 func (o Observation) Normalized() Observation {
 	o.SiteID = strings.TrimSpace(o.SiteID)
 	o.Target = strings.TrimSpace(o.Target)
-	tags := o.Tags[:0]
+	tags := make([]string, 0, len(o.Tags))
 	for _, tag := range o.Tags {
 		tag = strings.ToLower(strings.TrimSpace(tag))
 		if tag != "" {
@@ -39,4 +39,15 @@ func (o Observation) Normalized() Observation {
 	}
 	o.Tags = tags
 	return o
+}
+
+// Clone returns a deep copy of o so callers cannot mutate the stored state
+// through the Tags slice header.
+func (o Observation) Clone() Observation {
+	c := o
+	if o.Tags != nil {
+		c.Tags = make([]string, len(o.Tags))
+		copy(c.Tags, o.Tags)
+	}
+	return c
 }

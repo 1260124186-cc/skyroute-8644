@@ -7,7 +7,8 @@ import (
 )
 
 type Memory struct {
-	// values are kept as live domain objects; callers must not mutate returned slices
+	// stored values are deep-copied on Save and on read so callers cannot
+	// mutate the persisted state through shared slice headers.
 
 	mu           sync.RWMutex
 	sites        map[string]domain.Site
@@ -27,7 +28,7 @@ func (m *Memory) SaveSite(ctx context.Context, s domain.Site) error {
 	if _, ok := m.sites[s.ID]; ok {
 		return domain.ErrConflict
 	}
-	m.sites[s.ID] = s
+	m.sites[s.ID] = s.Clone()
 	return nil
 }
 func (m *Memory) GetSite(ctx context.Context, id string) (domain.Site, error) {
@@ -40,14 +41,14 @@ func (m *Memory) GetSite(ctx context.Context, id string) (domain.Site, error) {
 	if !ok {
 		return domain.Site{}, domain.ErrNotFound
 	}
-	return s, nil
+	return s.Clone(), nil
 }
 func (m *Memory) ListSites(ctx context.Context) []domain.Site {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	out := make([]domain.Site, 0, len(m.sites))
 	for _, s := range m.sites {
-		out = append(out, s)
+		out = append(out, s.Clone())
 	}
 	return out
 }
@@ -60,7 +61,7 @@ func (m *Memory) SaveObservation(ctx context.Context, o domain.Observation) erro
 	if _, ok := m.observations[o.ID]; ok {
 		return domain.ErrConflict
 	}
-	m.observations[o.ID] = o
+	m.observations[o.ID] = o.Clone()
 	return nil
 }
 func (m *Memory) ListObservations(ctx context.Context, f domain.ObservationFilter) []domain.Observation {
@@ -69,7 +70,7 @@ func (m *Memory) ListObservations(ctx context.Context, f domain.ObservationFilte
 	out := make([]domain.Observation, 0, len(m.observations))
 	for _, o := range m.observations {
 		if f.Match(o) {
-			out = append(out, o)
+			out = append(out, o.Clone())
 		}
 	}
 	return out

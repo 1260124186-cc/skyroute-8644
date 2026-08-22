@@ -18,11 +18,16 @@ func (s *Service) CaptureObservation(ctx context.Context, o domain.Observation) 
 	if _, err := s.store.GetSite(ctx, o.SiteID); err != nil {
 		return domain.Observation{}, err
 	}
-	if err := s.store.SaveObservation(ctx, o); err != nil {
+	if err := s.store.SaveObservation(ctx, o.Clone()); err != nil {
 		return domain.Observation{}, err
 	}
-	return o, nil
+	return o.Clone(), nil
 }
 func (s *Service) Observations(ctx context.Context, f domain.ObservationFilter) []domain.Observation {
-	return s.store.ListObservations(ctx, f)
+	in := s.store.ListObservations(ctx, f)
+	out := make([]domain.Observation, len(in))
+	for i, v := range in {
+		out[i] = v.Clone()
+	}
+	return out
 }

@@ -31,7 +31,7 @@ func (s Site) Validate() error {
 func (s Site) Normalized() Site {
 	s.ID = strings.TrimSpace(s.ID)
 	s.Name = strings.TrimSpace(s.Name)
-	out := s.Instruments[:0]
+	out := make([]string, 0, len(s.Instruments))
 	seen := map[string]bool{}
 	for _, v := range s.Instruments {
 		v = strings.ToLower(strings.TrimSpace(v))
@@ -42,4 +42,15 @@ func (s Site) Normalized() Site {
 	}
 	s.Instruments = out
 	return s
+}
+
+// Clone returns a deep copy of s so callers cannot mutate the stored state
+// through the Instruments slice header.
+func (s Site) Clone() Site {
+	c := s
+	if s.Instruments != nil {
+		c.Instruments = make([]string, len(s.Instruments))
+		copy(c.Instruments, s.Instruments)
+	}
+	return c
 }
