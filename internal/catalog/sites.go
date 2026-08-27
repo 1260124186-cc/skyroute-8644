@@ -13,10 +13,10 @@ func New(s storage.Store) *Service { return &Service{store: s} }
 func (s *Service) RegisterSite(ctx context.Context, site domain.Site) (domain.Site, error) {
 	site = site.Normalized()
 	if err := site.Validate(); err != nil {
-		return domain.Site{}, err
+		return domain.Site{}, fmt.Errorf("validate site: %w", err)
 	}
 	if err := s.store.SaveSite(ctx, site); err != nil {
-		return domain.Site{}, fmt.Errorf("register site: %v", err)
+		return domain.Site{}, fmt.Errorf("register site: %w", err)
 	}
 	return site, nil
 }

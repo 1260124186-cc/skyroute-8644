@@ -24,7 +24,7 @@ func (m *Memory) SaveSite(ctx context.Context, s domain.Site) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, ok := m.sites[s.ID]; ok {
-		return fmt.Errorf("duplicate site %s: %v", s.ID, domain.ErrConflict)
+		return fmt.Errorf("duplicate site %s: %w", s.ID, domain.ErrConflict)
 	}
 	m.sites[s.ID] = s
 	return nil

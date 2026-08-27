@@ -1,7 +1,7 @@
 package domain
 
 import (
-	"errors"
+	"fmt"
 	"strings"
 )
 
@@ -15,16 +15,16 @@ type Site struct {
 
 func (s Site) Validate() error {
 	if strings.TrimSpace(s.ID) == "" || strings.TrimSpace(s.Name) == "" {
-		return errors.New("site id and name are required")
+		return fmt.Errorf("site id and name are required: %w", ErrInvalid)
 	}
 	if s.Latitude < -90 || s.Latitude > 90 {
-		return errors.New("latitude out of range")
+		return fmt.Errorf("latitude out of range: %w", ErrInvalid)
 	}
 	if s.Longitude < -180 || s.Longitude > 180 {
-		return errors.New("longitude out of range")
+		return fmt.Errorf("longitude out of range: %w", ErrInvalid)
 	}
 	if len(s.Instruments) == 0 {
-		return errors.New("at least one instrument is required")
+		return fmt.Errorf("at least one instrument is required: %w", ErrInvalid)
 	}
 	return nil
 }
