@@ -103,6 +103,9 @@ func (s *Server) windows(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 201, out)
 }
 func windowErrorStatus(err error) int {
+	if errors.Is(err, domain.ErrNotFound) {
+		return http.StatusNotFound
+	}
 	return http.StatusBadRequest
 }
 func (s *Server) plan(w http.ResponseWriter, r *http.Request) {

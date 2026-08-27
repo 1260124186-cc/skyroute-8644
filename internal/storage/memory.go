@@ -37,7 +37,7 @@ func (m *Memory) GetSite(ctx context.Context, id string) (domain.Site, error) {
 	defer m.mu.RUnlock()
 	s, ok := m.sites[id]
 	if !ok {
-		return domain.Site{}, fmt.Errorf("site %s missing: %v", id, domain.ErrNotFound)
+		return domain.Site{}, fmt.Errorf("site %s missing: %w", id, domain.ErrNotFound)
 	}
 	return s, nil
 }
