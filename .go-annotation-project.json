@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "name": "skyroute",
+  "summary": "Astronomy observation site, observation, and night-window planning service",
+  "user_roles": [
+    "observer",
+    "night planner",
+    "handoff coordinator"
+  ],
+  "entities": [
+    "Site",
+    "Observation",
+    "Window",
+    "Plan",
+    "Summary"
+  ],
+  "workflows": [
+    {
+      "id": "register-site",
+      "name": "Register site",
+      "actor": "observer",
+      "entry": "POST /api/sites",
+      "steps": [
+        "validate coordinates and instruments",
+        "persist normalized site"
+      ],
+      "success": "site is returned with normalized fields",
+      "failure": "invalid coordinates are rejected",
+      "verification": "POST site and GET site"
+    },
+    {
+      "id": "capture-observation",
+      "name": "Capture observation",
+      "actor": "observer",
+      "entry": "POST /api/observations",
+      "steps": [
+        "validate target and signal quality",
+        "persist tags and index by site"
+      ],
+      "success": "observation is queryable",
+      "failure": "negative signal quality is rejected",
+      "verification": "POST observation and GET observations"
+    },
+    {
+      "id": "plan-night",
+      "name": "Plan night",
+      "actor": "night planner",
+      "entry": "POST /api/windows/plan",
+      "steps": [
+        "filter windows to requested night",
+        "select non-overlapping windows per instrument"
+      ],
+      "success": "plan is ordered and conflict-free",
+      "failure": "invalid night range is rejected",
+      "verification": "POST plan with overlapping windows"
+    },
+    {
+      "id": "handoff-summary",
+      "name": "Handoff summary",
+      "actor": "handoff coordinator",
+      "entry": "GET /api/summary",
+      "steps": [
+        "aggregate sites, observations, and planned windows",
+        "format operational counts"
+      ],
+      "success": "summary reports current state",
+      "failure": "unknown filters return a clear response",
+      "verification": "GET summary"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "workflow_ids": [
+        "register-site",
+        "capture-observation",
+        "plan-night",
+        "handoff-summary"
+      ]
+    },
+    {
+      "package": "internal/catalog",
+      "workflow_ids": [
+        "register-site",
+        "capture-observation"
+      ]
+    },
+    {
+      "package": "internal/planner",
+      "workflow_ids": [
+        "plan-night"
+      ]
+    },
+    {
+      "package": "internal/service",
+      "workflow_ids": [
+        "register-site",
+        "capture-observation",
+        "plan-night",
+        "handoff-summary"
+      ]
+    },
+    {
+      "package": "internal/transport",
+      "workflow_ids": [
+        "register-site",
+        "capture-observation",
+        "plan-night",
+        "handoff-summary"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "kind": "http",
+      "path": "POST /api/sites",
+      "workflow_ids": [
+        "register-site"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "POST /api/observations",
+      "workflow_ids": [
+        "capture-observation"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "POST /api/windows/plan",
+      "workflow_ids": [
+        "plan-night"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "GET /api/summary",
+      "workflow_ids": [
+        "handoff-summary"
+      ]
+    }
+  ]
+}
