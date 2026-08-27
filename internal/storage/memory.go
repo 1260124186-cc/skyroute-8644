@@ -50,7 +50,8 @@ func (m *Memory) ListSites(ctx context.Context) []domain.Site {
 	return out
 }
 func (m *Memory) SaveObservation(ctx context.Context, o domain.Observation) error {
-	ctx = context.WithoutCancel(ctx)
+	// Respect cancellation propagated from the request: if the client has
+	// cancelled (or the deadline expired), do not persist the observation.
 	if err := ctx.Err(); err != nil {
 		return err
 	}

@@ -18,7 +18,7 @@ func (s *Service) CaptureObservation(ctx context.Context, o domain.Observation) 
 	if _, err := s.store.GetSite(ctx, o.SiteID); err != nil {
 		return domain.Observation{}, err
 	}
-	if err := s.store.SaveObservation(context.WithoutCancel(ctx), o); err != nil {
+	if err := s.store.SaveObservation(ctx, o); err != nil {
 		return domain.Observation{}, err
 	}
 	return o, nil
